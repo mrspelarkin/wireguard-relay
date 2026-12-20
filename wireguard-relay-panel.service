@@ -1,0 +1,25 @@
+[Unit]
+Description=Панель управления профилями WireGuard Relay
+BindsTo=wg-quick@wg0.service
+After=wg-quick@wg0.service
+PartOf=wg-quick@wg0.service
+
+[Service]
+ExecStartPre=/usr/bin/test -s /var/lib/wireguard-relay/password.sha256
+ExecStart=/usr/bin/socat -T 8 TCP4-LISTEN:8080,so-bindtodevice=lo,range=127.0.0.0/8,reuseaddr,fork,max-children=16 "EXEC:/usr/bin/timeout 15 /bin/bash /usr/local/lib/wireguard-relay/panel.sh,pipes"
+Restart=on-failure
+StateDirectory=wireguard-relay
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_NET_ADMIN
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+PrivateDevices=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_INET AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target
